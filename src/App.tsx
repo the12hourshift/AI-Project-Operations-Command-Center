@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './App.css'
+import { ClientsModule, type ClientRecord } from './components/ClientsModule'
 
 const navigation = [
   'dashboard',
@@ -136,7 +137,24 @@ function EmptyState({ title, description }: EmptyStateProps) {
 
 function App() {
   const [activePage, setActivePage] = useState<PageId>('dashboard')
+  const [clients, setClients] = useState<ClientRecord[]>([])
   const currentPage = pageDetails[activePage]
+
+  const saveClient = (client: ClientRecord) => {
+    setClients((current) =>
+      current.some((existing) => existing.id === client.id)
+        ? current.map((existing) =>
+            existing.id === client.id ? client : existing,
+          )
+        : [...current, client],
+    )
+  }
+
+  const deleteClient = (clientId: string) => {
+    setClients((current) =>
+      current.filter((client) => client.id !== clientId),
+    )
+  }
 
   return (
     <div className="app-layout min-h-screen bg-[#171513] text-[#F4EEE6]">
@@ -303,6 +321,12 @@ function App() {
                 description={currentPage.emptyDescription}
               />
             </>
+          ) : activePage === 'clients' ? (
+            <ClientsModule
+              clients={clients}
+              onDeleteClient={deleteClient}
+              onSaveClient={saveClient}
+            />
           ) : (
             <EmptyState
               title={currentPage.emptyTitle}

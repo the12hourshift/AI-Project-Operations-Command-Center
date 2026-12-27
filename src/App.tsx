@@ -5,6 +5,7 @@ import {
   ProjectsModule,
   type ProjectRecord,
 } from './components/ProjectsModule'
+import { TeamModule, type TeamMemberRecord } from './components/TeamModule'
 
 const navigation = [
   'dashboard',
@@ -143,6 +144,7 @@ function App() {
   const [activePage, setActivePage] = useState<PageId>('dashboard')
   const [clients, setClients] = useState<ClientRecord[]>([])
   const [projects, setProjects] = useState<ProjectRecord[]>([])
+  const [teamMembers, setTeamMembers] = useState<TeamMemberRecord[]>([])
   const currentPage = pageDetails[activePage]
 
   const saveClient = (client: ClientRecord) => {
@@ -174,6 +176,22 @@ function App() {
   const deleteProject = (projectId: string) => {
     setProjects((current) =>
       current.filter((project) => project.id !== projectId),
+    )
+  }
+
+  const saveTeamMember = (member: TeamMemberRecord) => {
+    setTeamMembers((current) =>
+      current.some((existing) => existing.id === member.id)
+        ? current.map((existing) =>
+            existing.id === member.id ? member : existing,
+          )
+        : [...current, member],
+    )
+  }
+
+  const deleteTeamMember = (memberId: string) => {
+    setTeamMembers((current) =>
+      current.filter((member) => member.id !== memberId),
     )
   }
 
@@ -355,6 +373,12 @@ function App() {
               onNavigateToClients={() => setActivePage('clients')}
               onSaveProject={saveProject}
               projects={projects}
+            />
+          ) : activePage === 'team' ? (
+            <TeamModule
+              members={teamMembers}
+              onDeleteMember={deleteTeamMember}
+              onSaveMember={saveTeamMember}
             />
           ) : (
             <EmptyState

@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import './App.css'
 import { ClientsModule, type ClientRecord } from './components/ClientsModule'
+import {
+  ProjectsModule,
+  type ProjectRecord,
+} from './components/ProjectsModule'
 
 const navigation = [
   'dashboard',
@@ -138,6 +142,7 @@ function EmptyState({ title, description }: EmptyStateProps) {
 function App() {
   const [activePage, setActivePage] = useState<PageId>('dashboard')
   const [clients, setClients] = useState<ClientRecord[]>([])
+  const [projects, setProjects] = useState<ProjectRecord[]>([])
   const currentPage = pageDetails[activePage]
 
   const saveClient = (client: ClientRecord) => {
@@ -153,6 +158,22 @@ function App() {
   const deleteClient = (clientId: string) => {
     setClients((current) =>
       current.filter((client) => client.id !== clientId),
+    )
+  }
+
+  const saveProject = (project: ProjectRecord) => {
+    setProjects((current) =>
+      current.some((existing) => existing.id === project.id)
+        ? current.map((existing) =>
+            existing.id === project.id ? project : existing,
+          )
+        : [...current, project],
+    )
+  }
+
+  const deleteProject = (projectId: string) => {
+    setProjects((current) =>
+      current.filter((project) => project.id !== projectId),
     )
   }
 
@@ -326,6 +347,14 @@ function App() {
               clients={clients}
               onDeleteClient={deleteClient}
               onSaveClient={saveClient}
+            />
+          ) : activePage === 'projects' ? (
+            <ProjectsModule
+              clients={clients}
+              onDeleteProject={deleteProject}
+              onNavigateToClients={() => setActivePage('clients')}
+              onSaveProject={saveProject}
+              projects={projects}
             />
           ) : (
             <EmptyState
